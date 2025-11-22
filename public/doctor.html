@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Doctor Portal</title>
+    <style>
+        :root {
+          --primary: #6a11cb;
+          --primary2: #2575fc;
+          --text: #f3f0ff;
+          --muted: #bdb4e6;
+          --bg: #18122B;
+          --card: #23203b;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+            background: linear-gradient(120deg, #18122B 0%, #393053 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1, h2, h3 {
+            color: var(--text);
+            text-align: center;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 12px #6a11cb, 0 1px 0 #18122B;
+        }
+        h2, h3 {
+            color: #a084e8;
+        }
+        .card h3 {
+            color: #6a11cb !important;
+        }
+        label, .card, input, select, button {
+            color: var(--text);
+        }
+        .card label {
+            color: #1f2937 !important;
+            font-weight: 600;
+        }
+        .card {
+            background: var(--card);
+        }
+        input, select {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid #393053;
+        }
+        input::placeholder, select {
+            color: var(--muted);
+        }
+        button {
+            color: #fff;
+        }
+        #register-btn {
+            color: #393053;
+        }
+        .card {
+            background: white;
+            padding: 28px 28px 18px 28px;
+            border-radius: 18px;
+            box-shadow: 0 6px 32px rgba(106,17,203,0.10);
+            margin-bottom: 28px;
+            transition: box-shadow 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 12px 40px rgba(106,17,203,0.18);
+        }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        input, button {
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 1rem;
+            transition: box-shadow 0.2s, border 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border: 1.5px solid #6a11cb;
+            box-shadow: 0 0 0 2px #e0e7ff;
+        }
+        label {
+            color: #000 !important;
+            font-weight: 600;
+        }
+        .button-group { display: flex; gap: 10px; }
+        button {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            flex: 1;
+            box-shadow: 0 2px 8px rgba(106,17,203,0.08);
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+            transform: translateY(-2px) scale(1.03);
+        }
+        #register-btn {
+            background: #f1f3f5;
+            color: #495057;
+            box-shadow: none;
+        }
+        #register-btn:hover {
+            background: #e0e7ff;
+            color: #6a11cb;
+        }
+        #logout-btn {
+            background: linear-gradient(90deg, #dc3545 0%, #f87171 100%);
+        }
+        #logout-btn:hover {
+            background: linear-gradient(90deg, #f87171 0%, #dc3545 100%);
+        }
+        ul { list-style-type: none; padding: 0; }
+        li {
+            background: #f3f0ff;
+            padding: 14px 12px 14px 60px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            position: relative;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(106,17,203,0.04);
+            transition: box-shadow 0.2s;
+            color: #1f2937 !important;
+        }
+        li:hover {
+            box-shadow: 0 4px 16px rgba(106,17,203,0.10);
+        }
+        .avatar {
+            position: absolute;
+            left: 14px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e0e7ff;
+            border: 2px solid #6a11cb;
+        }
+        .remove-patient-btn, .delete-questionnaire-btn {
+            margin-left: auto;
+            background: linear-gradient(90deg, #dc3545 0%, #f87171 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .remove-patient-btn:hover, .delete-questionnaire-btn:hover {
+            background: linear-gradient(90deg, #f87171 0%, #dc3545 100%);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Doctor Portal</h1>
+
+        <div id="login-section" class="card">
+            <h2>Sign in / Register</h2>
+            <form id="doctor-login-form">
+                 <input type="text" id="name-input" name="name" placeholder="Full Name (for registration)" style="display: none;" />
+                <input type="email" name="email" placeholder="Email" required />
+                <input type="password" name="password" placeholder="Password" required />
+                <div class="button-group">
+                    <button type="submit">Login</button>
+                    <button type="button" id="register-btn">Register</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="dashboard-section" style="display: none;">
+            <a href="minor_project.html" style="text-align: center; display: block; margin-bottom: 20px;">&larr; Back to Home</a>
+            <div class="card">
+                <h3>Assign Patient</h3>
+                <form id="assign-patient-form">
+                    <input type="text" id="patientUserId" name="patientUserId" placeholder="Paste Patient ID here" />
+                    <button type="submit">Assign</button>
+                </form>
+            </div>
+            <div class="card">
+                <h3>Fetal Health Assessment</h3>
+                <form id="fetal-health-form">
+                    <label for="patient-select">Select Patient (Optional):</label>
+                    <select id="patient-select" name="patientUserId" style="padding: 14px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 1rem; background: white; color: #1f2937; margin-bottom: 15px;">
+                        <option value="">-- No Patient Selected --</option>
+                    </select>
+                    
+                    <label for="baseline_value">Baseline Value (FHR):</label>
+                    <input type="number" id="baseline_value" name="baseline_value" step="0.1" placeholder="e.g. 120" required />
+
+                    <label for="accelerations">Accelerations:</label>
+                    <input type="number" id="accelerations" name="accelerations" step="0.001" placeholder="e.g. 0.003" required />
+
+                    <label for="fetal_movement">Fetal Movement:</label>
+                    <input type="number" id="fetal_movement" name="fetal_movement" step="0.001" placeholder="e.g. 0.005" required />
+
+                    <label for="uterine_contractions">Uterine Contractions:</label>
+                    <input type="number" id="uterine_contractions" name="uterine_contractions" step="0.001" placeholder="e.g. 0.002" required />
+
+                    <label for="light_decelerations">Light Decelerations:</label>
+                    <input type="number" id="light_decelerations" name="light_decelerations" step="0.001" placeholder="e.g. 0" required />
+
+                    <label for="severe_decelerations">Severe Decelerations:</label>
+                    <input type="number" id="severe_decelerations" name="severe_decelerations" step="0.001" placeholder="e.g. 0" required />
+
+                    <label for="prolongued_decelerations">Prolonged Decelerations:</label>
+                    <input type="number" id="prolongued_decelerations" name="prolongued_decelerations" step="0.001" placeholder="e.g. 0" required />
+
+                    <label for="abnormal_short_term_variability">Abnormal Short Term Variability (%):</label>
+                    <input type="number" id="abnormal_short_term_variability" name="abnormal_short_term_variability" step="1" placeholder="e.g. 50" required />
+
+                    <label for="mean_value_of_short_term_variability">Mean Value Short Term Variability:</label>
+                    <input type="number" id="mean_value_of_short_term_variability" name="mean_value_of_short_term_variability" step="0.1" placeholder="e.g. 1.2" required />
+
+                    <label for="percentage_of_time_with_abnormal_long_term_variability">% Time Abnormal Long Term Variability:</label>
+                    <input type="number" id="percentage_of_time_with_abnormal_long_term_variability" name="percentage_of_time_with_abnormal_long_term_variability" step="1" placeholder="e.g. 10" required />
+
+                    <label for="mean_value_of_long_term_variability">Mean Value Long Term Variability:</label>
+                    <input type="number" id="mean_value_of_long_term_variability" name="mean_value_of_long_term_variability" step="0.1" placeholder="e.g. 8.5" required />
+
+                    <label for="histogram_width">Histogram Width:</label>
+                    <input type="number" id="histogram_width" name="histogram_width" step="1" placeholder="e.g. 64" required />
+
+                    <label for="histogram_min">Histogram Min:</label>
+                    <input type="number" id="histogram_min" name="histogram_min" step="1" placeholder="e.g. 60" required />
+
+                    <label for="histogram_max">Histogram Max:</label>
+                    <input type="number" id="histogram_max" name="histogram_max" step="1" placeholder="e.g. 180" required />
+
+                    <label for="histogram_number_of_peaks">Histogram Number of Peaks:</label>
+                    <input type="number" id="histogram_number_of_peaks" name="histogram_number_of_peaks" step="1" placeholder="e.g. 3" required />
+
+                    <label for="histogram_number_of_zeroes">Histogram Number of Zeroes:</label>
+                    <input type="number" id="histogram_number_of_zeroes" name="histogram_number_of_zeroes" step="1" placeholder="e.g. 0" required />
+
+                    <label for="histogram_mode">Histogram Mode:</label>
+                    <input type="number" id="histogram_mode" name="histogram_mode" step="1" placeholder="e.g. 120" required />
+
+                    <label for="histogram_mean">Histogram Mean:</label>
+                    <input type="number" id="histogram_mean" name="histogram_mean" step="0.1" placeholder="e.g. 126.5" required />
+
+                    <label for="histogram_median">Histogram Median:</label>
+                    <input type="number" id="histogram_median" name="histogram_median" step="1" placeholder="e.g. 128" required />
+
+                    <label for="histogram_variance">Histogram Variance:</label>
+                    <input type="number" id="histogram_variance" name="histogram_variance" step="0.1" placeholder="e.g. 156.5" required />
+
+                    <label for="histogram_tendency">Histogram Tendency:</label>
+                    <input type="number" id="histogram_tendency" name="histogram_tendency" step="0.1" placeholder="e.g. 0.2" required />
+
+                    <button type="submit">Assess Fetal Health</button>
+                </form>
+                <div id="fetal-result" style="display: none; margin-top: 15px; padding: 15px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #6a11cb; color: #1f2937; font-size: 16px;">
+                    <strong style="color: #1f2937; font-size: 18px;">Fetal Health Status:</strong> <span id="fetal-risk-level" style="font-weight: bold; font-size: 18px;"></span>
+                </div>
+            </div>
+            <div class="card">
+                <h3>My Patients</h3>
+                <button id="refresh-patients" style="width: 100%; margin-bottom: 10px;">Refresh</button>
+                <ul id="patients-list"></ul>
+            </div>
+            <div class="card">
+                <h3>Latest Questionnaires</h3>
+                <button id="refresh-questionnaires" style="width: 100%; margin-bottom: 10px;">Refresh</button>
+                <ul id="questionnaires-list"></ul>
+            </div>
+            <button id="logout-btn" style="width: 100%;">Logout</button>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const [loginSection, dashboardSection, loginForm, logoutBtn, registerBtn, assignForm, patientsList, questionnairesList, refreshPatientsBtn, refreshQuestionnairesBtn] = [
+                    'login-section', 'dashboard-section', 'doctor-login-form', 'logout-btn', 'register-btn', 'assign-patient-form', 
+                    'patients-list', 'questionnaires-list', 'refresh-patients', 'refresh-questionnaires'
+                ].map(id => document.getElementById(id));
+                
+                const fetalHealthForm = document.getElementById('fetal-health-form');
+                const fetalResultDiv = document.getElementById('fetal-result');
+                const fetalRiskLevelSpan = document.getElementById('fetal-risk-level');
+                
+                const API_BASE_URL = 'http://localhost:3000/api';
+                
+                // Pre-fill form with dummy data for testing
+                const prefillFetalForm = () => {
+                    const dummyData = {
+                        baseline_value: 121,
+                        accelerations: 0.004,
+                        fetal_movement: 0.005,
+                        uterine_contractions: 0.002,
+                        light_decelerations: 0,
+                        severe_decelerations: 0,
+                        prolongued_decelerations: 0,
+                        abnormal_short_term_variability: 50,
+                        mean_value_of_short_term_variability: 1.2,
+                        percentage_of_time_with_abnormal_long_term_variability: 11,
+                        mean_value_of_long_term_variability: 9,
+                        histogram_width: 65,
+                        histogram_min: 65,
+                        histogram_max: 180,
+                        histogram_number_of_peaks: 3,
+                        histogram_number_of_zeroes: 0,
+                        histogram_mode: 120,
+                        histogram_mean: 127,
+                        histogram_median: 128,
+                        histogram_variance: 157,
+                        histogram_tendency: 0.2
+                    };
+                    
+                    for (let [key, value] of Object.entries(dummyData)) {
+                        const input = document.getElementById(key);
+                        if (input) input.value = value;
+                    }
+                };
+                
+                // Prefill on load
+                prefillFetalForm();
+
+                const checkAuth = () => {
+                    const token = localStorage.getItem('d_token');
+                    loginSection.style.display = token ? 'none' : 'block';
+                    dashboardSection.style.display = token ? 'block' : 'none';
+                    if (token) {
+                        loadPatients();
+                        loadQuestionnaires();
+                    }
+                };
+
+                const handleApiRequest = async (endpoint, options) => {
+                    const res = await fetch(`${API_BASE_URL}/${endpoint}`, options);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'An unknown error occurred');
+                    return data;
+                };
+
+                loginForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const nameInput = document.getElementById('name-input');
+                    const name = nameInput.value?.trim();
+                    const email = loginForm.elements["email"]?.value;
+                    const password = loginForm.elements["password"]?.value;
+                    
+                    const isRegisterMode = nameInput.style.display !== 'none';
+                    
+                    if (isRegisterMode) {
+                        if (!name || !email || !password) {
+                            alert('Please enter your full name, email, and password to register.');
+                            return;
+                        }
+                        try {
+                            const data = await handleApiRequest('auth/register', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ name, email, password, role: 'doctor' })
+                            });
+                            alert('Registration successful! You can now log in.');
+                            loginForm.reset();
+                            nameInput.style.display = 'none';
+                            nameInput.required = false;
+                            loginForm.querySelector('button[type="submit"]').textContent = 'Login';
+                        } catch (error) {
+                            alert('Registration failed: ' + error.message);
+                        }
+                    } else {
+                        if (!email || !password) {
+                            alert('Please enter email and password to login.');
+                            return;
+                        }
+                        try {
+                            const data = await handleApiRequest('auth/login', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ email, password, role: 'doctor' })
+                            });
+                            localStorage.setItem('d_token', data.token);
+                            loadPatients();
+                            loadQuestionnaires();
+                            checkAuth();
+                        } catch (error) {
+                            alert('Login failed: ' + error.message);
+                        }
+                    }
+                });
+
+                registerBtn.addEventListener('click', async () => {
+                    const nameInput = document.getElementById('name-input');
+                    const isHidden = nameInput.style.display === 'none';
+                    
+                    if (isHidden) {
+                        nameInput.style.display = 'block';
+                        nameInput.required = true;
+                        loginForm.querySelector('button[type="submit"]').textContent = 'Register';
+                    } else {
+                        nameInput.style.display = 'none';
+                        nameInput.required = false;
+                        loginForm.querySelector('button[type="submit"]').textContent = 'Login';
+                    }
+                });
+
+                assignForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('d_token');
+                    const patientId = assignForm.patientUserId.value.trim();
+                    if (!token || !patientId) return alert('Please login and enter a Patient User ID.');
+                    
+                    try {
+                        await handleApiRequest('doctor/assign', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ patientId })
+                        });
+                        alert('Patient assigned successfully!');
+                        assignForm.reset();
+                        loadPatients();
+                    } catch (error) {
+                        alert('Failed to assign patient: ' + error.message);
+                    }
+                });
+
+                fetalHealthForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const token = localStorage.getItem('d_token');
+                    if (!token) return alert('Please login first');
+
+                    try {
+                        const formData = new FormData(fetalHealthForm);
+                        const answers = {};
+                        let patientUserId = null;
+                        
+                        for (let [key, value] of formData.entries()) {
+                            if (key === 'patientUserId') {
+                                patientUserId = value || null;
+                            } else {
+                                answers[key] = parseFloat(value);
+                            }
+                        }
+
+                        console.log('Sending fetal assessment:', answers, 'for patient:', patientUserId);
+
+                        const data = await handleApiRequest('doctor/fetal-assessment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ answers, patientUserId })
+                        });
+
+                        console.log('Received response:', data);
+
+                            const prediction = data.result.prediction || data.result.riskLevel || data.result.riskLabel || 'Unknown';
+                        fetalRiskLevelSpan.textContent = prediction;
+                        fetalResultDiv.style.display = 'block';
+                        
+                        // Color code based on prediction
+                        if (prediction.toString().toLowerCase().includes('normal') || prediction === '1') {
+                            fetalResultDiv.style.borderLeftColor = '#28a745';
+                            fetalResultDiv.style.background = '#d4edda';
+                        } else if (prediction.toString().toLowerCase().includes('suspect') || prediction === '2') {
+                            fetalResultDiv.style.borderLeftColor = '#ffc107';
+                            fetalResultDiv.style.background = '#fff3cd';
+                        } else if (prediction.toString().toLowerCase().includes('pathological') || prediction === '3') {
+                            fetalResultDiv.style.borderLeftColor = '#dc3545';
+                            fetalResultDiv.style.background = '#f8d7da';
+                        }
+                        
+                        alert(`Fetal Health Assessment Complete! Result: ${prediction}`);
+                        fetalHealthForm.reset();
+                    } catch (error) {
+                        console.error('Assessment error:', error);
+                        alert('Failed to submit fetal assessment: ' + error.message);
+                    }
+                });
+
+                async function loadData(endpoint, listElement, itemFormatter) {
+                    const token = localStorage.getItem('d_token');
+                    if (!token) return;
+                    listElement.innerHTML = '<li>Loading...</li>';
+                    try {
+                        const data = await handleApiRequest(endpoint, { headers: { 'Authorization': `Bearer ${token}` } });
+                        const items = data.patients || data.questionnaires;
+                        listElement.innerHTML = '';
+                        if (items && items.length > 0) {
+                            items.forEach(item => {
+                                const li = document.createElement('li');
+                                li.innerHTML = itemFormatter(item);
+                                listElement.appendChild(li);
+                            });
+                        } else {
+                            listElement.innerHTML = '<li>No data found.</li>';
+                        }
+                    } catch (error) {
+                        listElement.innerHTML = `<li>Error loading data: ${error.message}</li>`;
+                    }
+                }
+                
+                const loadPatients = () => {
+                    loadData('doctor/patients', patientsList, p => `
+                        <span>${p.name} (ID: <code>${p._id}</code>)</span>
+                        <button class="remove-patient-btn" data-id="${p._id}">Remove</button>
+                    `);
+                    // Also populate the patient dropdown
+                    updatePatientDropdown();
+                };
+                
+                const updatePatientDropdown = async () => {
+                    const token = localStorage.getItem('d_token');
+                    if (!token) return;
+                    
+                    try {
+                        const data = await handleApiRequest('doctor/patients', { headers: { 'Authorization': `Bearer ${token}` } });
+                        const patientSelect = document.getElementById('patient-select');
+                        patientSelect.innerHTML = '<option value="">-- No Patient Selected --</option>';
+                        
+                        if (data.patients && data.patients.length > 0) {
+                            data.patients.forEach(p => {
+                                const option = document.createElement('option');
+                                option.value = p._id;
+                                option.textContent = `${p.name} (ID: ${p._id.substring(0, 8)}...)`;
+                                patientSelect.appendChild(option);
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error updating patient dropdown:', error);
+                    }
+                };
+                
+                const loadQuestionnaires = () => loadData('doctor/patients/latest', questionnairesList, q => `
+                    Patient: ${q.patientName}, Risk: ${q.riskLabel}, Score: ${q.riskScore}
+                    <button class="delete-questionnaire-btn" data-id="${q.id}" style="margin-left:10px;background:#dc3545;color:white;">Delete</button>
+                `);
+
+                refreshPatientsBtn.addEventListener('click', loadPatients);
+                refreshQuestionnairesBtn.addEventListener('click', loadQuestionnaires);
+
+                patientsList.addEventListener('click', async (e) => {
+                    if (e.target.classList.contains('remove-patient-btn')) {
+                        const patientId = e.target.getAttribute('data-id');
+                        if (confirm('Remove this patient?')) {
+                            const token = localStorage.getItem('d_token');
+                            try {
+                                await handleApiRequest(`doctor/patients/${patientId}`, {
+                                    method: 'DELETE',
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                loadPatients();
+                            } catch (error) {
+                                alert('Failed to remove patient: ' + error.message);
+                            }
+                        }
+                    }
+                });
+
+                questionnairesList.addEventListener('click', async (e) => {
+                    if (e.target.classList.contains('delete-questionnaire-btn')) {
+                        const qid = e.target.getAttribute('data-id');
+                        if (confirm('Delete this questionnaire?')) {
+                            const token = localStorage.getItem('d_token');
+                            try {
+                                await handleApiRequest(`doctor/questionnaire/${qid}`, {
+                                    method: 'DELETE',
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                loadQuestionnaires();
+                            } catch (error) {
+                                alert('Failed to delete questionnaire: ' + error.message);
+                            }
+                        }
+                    }
+                });
+
+                logoutBtn.addEventListener('click', () => {
+                    localStorage.removeItem('d_token');
+                    checkAuth();
+                });
+                
+                window.addEventListener('beforeunload', () => localStorage.removeItem('d_token'));
+
+                checkAuth();
+            });
+        </script>
+    </div>
+</body>
+</html>

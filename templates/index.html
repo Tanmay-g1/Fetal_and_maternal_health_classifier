@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maternal Health Risk Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            max-width: 28rem;
+            width: 100%;
+            text-align: center;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            width: 100%;
+        }
+        .input-group label {
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+        .input-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .prediction-box {
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease-in-out;
+        }
+        .prediction-box.high { background-color: #fee2e2; color: #991b1b; }
+        .prediction-box.mid { background-color: #fef3c7; color: #92400e; }
+        .prediction-box.low { background-color: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 class="text-3xl font-bold text-gray-800 mb-2">Maternal Health Risk Predictor</h1>
+        <p class="text-gray-600 mb-6">Enter the patient's data to predict the risk level.</p>
+
+        <form id="maternal-form" class="space-y-4">
+            <div class="input-group">
+                <label for="age">Age (years)</label>
+                <input type="number" id="age" name="Age" placeholder="e.g., 25" required>
+            </div>
+            <div class="input-group">
+                <label for="systolicBP">Systolic BP (mmHg)</label>
+                <input type="number" id="systolicBP" name="SystolicBP" placeholder="e.g., 120" required>
+            </div>
+            <div class="input-group">
+                <label for="diastolicBP">Diastolic BP (mmHg)</label>
+                <input type="number" id="diastolicBP" name="DiastolicBP" placeholder="e.g., 80" required>
+            </div>
+            <div class="input-group">
+                <label for="bs">Blood Sugar (mmol/L)</label>
+                <input type="number" step="0.1" id="bs" name="BS" placeholder="e.g., 7.5" required>
+            </div>
+            <div class="input-group">
+                <label for="bodyTemp">Body Temperature (°F)</label>
+                <input type="number" step="0.1" id="bodyTemp" name="BodyTemp" placeholder="e.g., 98.6" required>
+            </div>
+            <div class="input-group">
+                <label for="heartRate">Heart Rate (bpm)</label>
+                <input type="number" id="heartRate" name="HeartRate" placeholder="e.g., 75" required>
+            </div>
+
+            <button type="submit" class="mt-8 w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition-colors">Predict Risk</button>
+        </form>
+
+        <div id="prediction-result" class="prediction-box"></div>
+    </div>
+
+    <script>
+        const maternalForm = document.getElementById('maternal-form');
+        const predictionResultDiv = document.getElementById('prediction-result');
+
+        maternalForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); 
+
+            const formData = new FormData(maternalForm);
+            
+            // **THE FIX:** Create an object with keys that match the model's expected features.
+            const data = {
+                Age: parseFloat(formData.get('Age')),
+                SystolicBP: parseFloat(formData.get('SystolicBP')),
+                DiastolicBP: parseFloat(formData.get('DiastolicBP')),
+                BS: parseFloat(formData.get('BS')),
+                BodyTemp: parseFloat(formData.get('BodyTemp')),
+                HeartRate: parseFloat(formData.get('HeartRate'))
+            };
+
+            predictionResultDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        model: 'maternal',
+                        data: data // Send the object
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.error || 'Prediction failed');
+                }
+
+                const result = await response.json();
+                const riskMap = { 1: 'Low Risk', 2: 'Mid Risk', 3: 'High Risk' };
+                const riskLevel = result.prediction[0];
+                const riskText = riskMap[riskLevel] || 'Unknown Risk';
+
+                predictionResultDiv.textContent = `Predicted Risk: ${riskText}`;
+                predictionResultDiv.className = 'prediction-box';
+                if (riskLevel === 1) predictionResultDiv.classList.add('low');
+                else if (riskLevel === 2) predictionResultDiv.classList.add('mid');
+                else if (riskLevel === 3) predictionResultDiv.classList.add('high');
+                
+                predictionResultDiv.style.display = 'flex';
+
+            } catch (error) {
+                predictionResultDiv.textContent = `Error: ${error.message}`;
+                predictionResultDiv.className = 'prediction-box high';
+                predictionResultDiv.style.display = 'flex';
+            }
+        });
+    </script>
+
+</body>
+</html>

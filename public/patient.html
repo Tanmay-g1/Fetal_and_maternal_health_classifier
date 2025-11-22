@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Portal</title>
+    <style>
+        :root {
+          --primary: #6a11cb;
+          --primary2: #2575fc;
+          --text: #f3f0ff;
+          --muted: #bdb4e6;
+          --bg: #18122B;
+          --card: #23203b;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            padding: 20px;
+            background: linear-gradient(120deg, #18122B 0%, #393053 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1, h2 {
+            color: var(--text);
+            text-align: center;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 12px #6a11cb, 0 1px 0 #18122B;
+        }
+        h2 {
+            color: #a084e8;
+        }
+        h3 {
+            color: #000 !important;
+            font-weight: 700;
+        }
+        label, .welcome-message, .card, input, select, button {
+            color: var(--text);
+        }
+        .card {
+            background: var(--card);
+        }
+        input, select {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid #393053;
+        }
+        input::placeholder, select {
+            color: var(--muted);
+        }
+        button {
+            color: #fff;
+        }
+        #register-btn {
+            color: #393053;
+        }
+        .card {
+            background: white;
+            padding: 28px 28px 18px 28px;
+            border-radius: 18px;
+            box-shadow: 0 6px 32px rgba(106,17,203,0.10);
+            margin-bottom: 28px;
+            transition: box-shadow 0.3s;
+        }
+        .card:hover {
+            box-shadow: 0 12px 40px rgba(106,17,203,0.18);
+        }
+        form { display: flex; flex-direction: column; gap: 15px; }
+        input, select, button {
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            font-size: 1rem;
+            transition: box-shadow 0.2s, border 0.2s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border: 1.5px solid #6a11cb;
+            box-shadow: 0 0 0 2px #e0e7ff;
+        }
+        label {
+            color: #000 !important;
+            font-weight: 600;
+        }
+        .button-group { display: flex; gap: 10px; }
+        button {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            flex: 1;
+            box-shadow: 0 2px 8px rgba(106,17,203,0.08);
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #2575fc 0%, #6a11cb 100%);
+            transform: translateY(-2px) scale(1.03);
+        }
+        #register-btn {
+            background: #f1f3f5;
+            color: #495057;
+            box-shadow: none;
+        }
+        #register-btn:hover {
+            background: #e0e7ff;
+            color: #6a11cb;
+        }
+        #logout-btn {
+            background: linear-gradient(90deg, #dc3545 0%, #f87171 100%);
+        }
+        #logout-btn:hover {
+            background: linear-gradient(90deg, #f87171 0%, #dc3545 100%);
+        }
+        .welcome-message {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            color: #000 !important;
+        }
+        .avatar {
+            display: block;
+            margin: 0 auto 10px auto;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #e0e7ff;
+            border: 2px solid #6a11cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Patient Portal</h1>
+
+        <div id="login-section" class="card">
+            <h2>Sign in / Register</h2>
+            <form id="patient-login-form">
+                <input type="text" id="name-input" name="name" placeholder="Full Name (for registration)" style="display: none;" />
+                <input type="email" name="email" placeholder="Email" required />
+                <input type="password" name="password" placeholder="Password" required />
+                <div class="button-group">
+                    <button type="submit">Login</button>
+                    <button type="button" id="register-btn">Register</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="dashboard-section" class="card" style="display: none;">
+             <a href="minor_project.html" style="text-align: center; display: block; margin-bottom: 20px;">&larr; Back to Home</a>
+            <div class="welcome-message">
+                <h2 style="margin-bottom: 5px;">Welcome!</h2>
+                <p>Your User ID is: <strong id="patient-user-id"></strong> <button id="copy-id-btn">Copy</button></p>
+            </div>
+            <h3>Maternal Health Questionnaire</h3>
+            <form id="questionnaire-form">
+                <label for="age">Age (years):</label>
+                <input type="number" id="age" name="Age" placeholder="e.g. 28" required />
+
+                <label for="systolic_bp">Systolic Blood Pressure (mmHg):</label>
+                <input type="number" id="systolic_bp" name="SystolicBP" placeholder="e.g. 120" required />
+
+                <label for="diastolic_bp">Diastolic Blood Pressure (mmHg):</label>
+                <input type="number" id="diastolic_bp" name="DiastolicBP" placeholder="e.g. 80" required />
+
+                <label for="bs">Blood Sugar (mmol/L):</label>
+                <input type="number" id="bs" name="BS" step="0.1" placeholder="e.g. 7.8" required />
+
+                <label for="body_temp">Body Temperature (°F):</label>
+                <input type="number" id="body_temp" name="BodyTemp" step="0.1" placeholder="e.g. 98" required />
+
+                <label for="heart_rate">Heart Rate (bpm):</label>
+                <input type="number" id="heart_rate" name="HeartRate" placeholder="e.g. 75" required />
+
+                <button type="submit">Submit Maternal Health Assessment</button>
+            </form>
+            <div id="maternal-result" style="display: none; margin-top: 15px; padding: 15px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #6a11cb; color: #1f2937; font-size: 16px;">
+                <strong style="color: #1f2937; font-size: 18px;">Risk Assessment:</strong> <span id="maternal-risk-level" style="font-weight: bold; font-size: 18px;"></span>
+            </div>
+            
+            <div class="card" style="margin-top: 20px;">
+                <h3>Check Fetus Health Status</h3>
+                <button id="check-fetal-btn" style="width: 100%; margin-bottom: 10px;">Check Fetus Health</button>
+                <div id="fetal-status-result" style="display: none; margin-top: 15px; padding: 15px; background: #f0f9ff; border-radius: 8px; border-left: 4px solid #6a11cb; color: #1f2937;">
+                    <div style="margin-bottom: 10px;">
+                        <strong style="color: #1f2937; font-size: 18px;">Fetal Health Status:</strong> 
+                        <span id="fetal-status-level" style="font-weight: bold; font-size: 18px;"></span>
+                    </div>
+                    <p id="fetal-status-message" style="margin: 10px 0; line-height: 1.6; color: #374151;"></p>
+                    <p id="fetal-status-date" style="margin: 5px 0; font-size: 14px; color: #6b7280;"></p>
+                </div>
+            </div>
+            
+            <button id="logout-btn" style="margin-top: 20px; width: 100%;">Logout</button>
+        </div>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+    const loginSection = document.getElementById('login-section');
+    const dashboardSection = document.getElementById('dashboard-section');
+    const loginForm = document.getElementById('patient-login-form');
+    const logoutBtn = document.getElementById('logout-btn');
+    const registerBtn = document.getElementById('register-btn');
+    const questionnaireForm = document.getElementById('questionnaire-form');
+    const patientIdSpan = document.getElementById('patient-user-id');
+    const copyIdBtn = document.getElementById('copy-id-btn');
+    const nameInput = document.getElementById('name-input');
+    const submitButton = loginForm.querySelector('button[type="submit"]');
+
+    const API_BASE_URL = 'http://localhost:3000/api';
+    
+    // Pre-fill maternal health form with dummy data for testing
+    const prefillMaternalForm = () => {
+        const dummyData = {
+            age: 28,
+            systolic_bp: 120,
+            diastolic_bp: 80,
+            bs: 7.8,
+            body_temp: 98.6,
+            heart_rate: 75
+        };
+        
+        for (let [key, value] of Object.entries(dummyData)) {
+            const input = document.getElementById(key);
+            if (input) input.value = value;
+        }
+    };
+    
+    // Prefill on load
+    prefillMaternalForm();
+
+    const checkAuth = () => {
+        const token = localStorage.getItem('p_token');
+        const user = JSON.parse(localStorage.getItem('p_user') || 'null');
+        const isLoggedIn = token && user;
+
+        loginSection.style.display = isLoggedIn ? 'none' : 'block';
+        dashboardSection.style.display = isLoggedIn ? 'block' : 'none';
+        if (user) {
+            patientIdSpan.textContent = user.id;
+        }
+    };
+
+    const handleApiRequest = async (endpoint, options) => {
+        const res = await fetch(`${API_BASE_URL}/${endpoint}`, options);
+        const data = await res.json();
+        if (!res.ok) {
+            throw new Error(data.error || 'An unknown API error occurred');
+        }
+        return data;
+    };
+
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const isRegisterMode = nameInput.style.display !== 'none';
+        const email = loginForm.elements["email"].value;
+        const password = loginForm.elements["password"].value;
+
+        if (isRegisterMode) {
+            const name = nameInput.value.trim();
+            if (!name || !email || !password) {
+                return alert('Please enter your full name, email, and password to register.');
+            }
+            try {
+                await handleApiRequest('auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role: 'patient' })
+                });
+                alert('Registration successful! You can now log in.');
+                loginForm.reset();
+                nameInput.style.display = 'none';
+                submitButton.textContent = 'Login';
+            } catch (error) {
+                alert('Registration failed: ' + error.message);
+            }
+        } else {
+            if (!email || !password) {
+                return alert('Please enter email and password to login.');
+            }
+            try {
+                const data = await handleApiRequest('auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role: 'patient' })
+                });
+                localStorage.setItem('p_token', data.token);
+                localStorage.setItem('p_user', JSON.stringify({ id: data.user._id, name: data.user.name }));
+                checkAuth();
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        }
+    });
+
+    registerBtn.addEventListener('click', () => {
+        const isHidden = nameInput.style.display === 'none';
+        nameInput.style.display = isHidden ? 'block' : 'none';
+        submitButton.textContent = isHidden ? 'Register' : 'Login';
+    });
+    
+    copyIdBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(patientIdSpan.textContent);
+        alert('Patient ID copied!');
+    });
+
+    questionnaireForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = localStorage.getItem('p_token');
+        if (!token) return alert('Please login first');
+
+        try {
+            const formData = new FormData(questionnaireForm);
+            const answers = {};
+            for (let [key, value] of formData.entries()) {
+                answers[key] = parseFloat(value);
+            }
+
+            console.log('Sending maternal assessment:', answers);
+
+            const data = await handleApiRequest('patient/maternal-assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({ answers })
+            });
+
+            console.log('Received response:', data);
+
+            const riskLabel = data.result.prediction || data.result.riskLabel || 'Unknown';
+            
+            document.getElementById('maternal-risk-level').textContent = riskLabel;
+            const resultDiv = document.getElementById('maternal-result');
+            resultDiv.style.display = 'block';
+            
+            // Color code based on risk level
+            if (riskLabel.toString().toLowerCase().includes('low') || riskLabel.toString().toLowerCase().includes('normal')) {
+                resultDiv.style.borderLeftColor = '#28a745';
+                resultDiv.style.background = '#d4edda';
+            } else if (riskLabel.toString().toLowerCase().includes('mid') || riskLabel.toString().toLowerCase().includes('medium')) {
+                resultDiv.style.borderLeftColor = '#ffc107';
+                resultDiv.style.background = '#fff3cd';
+            } else if (riskLabel.toString().toLowerCase().includes('high')) {
+                resultDiv.style.borderLeftColor = '#dc3545';
+                resultDiv.style.background = '#f8d7da';
+            }
+            
+            alert(`Maternal Health Assessment: ${riskLabel}`);
+        } catch (error) {
+            console.error('Assessment error:', error);
+            alert('Failed to submit maternal assessment: ' + error.message);
+        }
+    });
+
+    // Check Fetal Health Status button
+    const checkFetalBtn = document.getElementById('check-fetal-btn');
+    const fetalStatusResult = document.getElementById('fetal-status-result');
+    const fetalStatusLevel = document.getElementById('fetal-status-level');
+    const fetalStatusMessage = document.getElementById('fetal-status-message');
+    const fetalStatusDate = document.getElementById('fetal-status-date');
+    
+    checkFetalBtn.addEventListener('click', async () => {
+        const token = localStorage.getItem('p_token');
+        if (!token) return alert('Please login first');
+        
+        try {
+            const data = await handleApiRequest('patient/fetal-status', {
+                method: 'GET',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!data.hasStatus) {
+                fetalStatusResult.style.display = 'block';
+                fetalStatusLevel.textContent = 'Not Available';
+                fetalStatusMessage.textContent = data.message;
+                fetalStatusDate.textContent = '';
+                fetalStatusResult.style.borderLeftColor = '#6b7280';
+                fetalStatusResult.style.background = '#f3f4f6';
+                return;
+            }
+            
+            // Display the status
+            fetalStatusLevel.textContent = data.riskLabel || `Level ${data.riskLevel}`;
+            fetalStatusMessage.textContent = data.message;
+            fetalStatusDate.textContent = `Assessed on ${new Date(data.assessedAt).toLocaleDateString()} by ${data.assessedBy}`;
+            fetalStatusResult.style.display = 'block';
+            
+            // Color code based on risk level
+            if (data.riskLevel === 1) {
+                fetalStatusResult.style.borderLeftColor = '#28a745';
+                fetalStatusResult.style.background = '#d4edda';
+            } else if (data.riskLevel === 2) {
+                fetalStatusResult.style.borderLeftColor = '#ffc107';
+                fetalStatusResult.style.background = '#fff3cd';
+            } else if (data.riskLevel === 3) {
+                fetalStatusResult.style.borderLeftColor = '#dc3545';
+                fetalStatusResult.style.background = '#f8d7da';
+            }
+        } catch (error) {
+            console.error('Error checking fetal status:', error);
+            alert('Failed to fetch fetal health status: ' + error.message);
+        }
+    });
+
+    copyIdBtn.addEventListener('click', () => {
+        const userId = patientIdSpan.textContent;
+        navigator.clipboard.writeText(userId).then(() => {
+            alert('User ID copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy:', err);
+            alert('Failed to copy User ID');
+        });
+    });
+    
+    logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('p_token');
+        localStorage.removeItem('p_user');
+        checkAuth();
+    });
+    
+    checkAuth();
+});
+        </script>
+    </div>
+</body>
+</html>
